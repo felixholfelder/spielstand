@@ -1,17 +1,36 @@
 <script setup lang="ts">
 import { useTheme } from "vuetify";
+import ShutdownSubmitDialog from "~/components/ShutdownSubmitDialog.vue";
 
 const theme = useTheme();
 const route = useRoute();
 
 const isDark = ref(theme.global.name.value === "dark");
 const showShutdownDialog = ref(false);
+const showShutdownSubmitDialog = ref(false);
+const shutdownSubmitDialogType = ref('');
 
 function toggleTheme() {
   theme.global.name.value =
     theme.global.name.value === "light" ? "dark" : "light";
   if (import.meta.client) {
     localStorage.setItem("theme", theme.global.name.value);
+  }
+}
+
+function callShutdownSubmitDialog(type: string) {
+  shutdownSubmitDialogType.value = type;
+  showShutdownSubmitDialog.value = true;
+}
+
+function submitShutdown(type: string) {
+  switch (type) {
+    case "shutdown":
+      callShutdown();
+      break;
+    case "reboot":
+      callReboot();
+      break;
   }
 }
 
@@ -59,10 +78,18 @@ onMounted(() => {
 
       <shutdown-dialog
         v-model="showShutdownDialog"
-        @shutdown="callShutdown"
-        @reboot="callReboot"
+        @shutdown="callShutdownSubmitDialog('shutdown')"
+        @reboot="callShutdownSubmitDialog('reboot')"
         @update:model-value="showShutdownDialog = false"
       />
+
+      <shutdown-submit-dialog
+        v-model="showShutdownSubmitDialog"
+        :type="shutdownSubmitDialogType"
+        @submit="submitShutdown"
+        @update:model-value="showShutdownDialog = false"
+      />
+
     </v-app-bar>
 
     <v-main>
